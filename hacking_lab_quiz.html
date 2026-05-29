@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacking Lab — Final Exam Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -20%, rgba(0,212,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(124,58,237,0.06) 0%, transparent 50%);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* Header */
+  .site-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .site-header .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .site-header h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #e2e8f0 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .site-header p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+
+  /* Progress */
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .q-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .score-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.75rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Question */
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  .multi-hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .multi-hint::before {
+    content: '◆';
+    font-size: 8px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface2);
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .opt:hover:not(:disabled) {
+    border-color: rgba(0,212,255,0.35);
+    background: rgba(0,212,255,0.04);
+    transform: translateX(2px);
+  }
+
+  .opt:disabled { cursor: default; transform: none; }
+
+  .opt .letter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 18px;
+    margin-top: 2px;
+    transition: color 0.15s;
+  }
+
+  .opt.selected:not(.correct):not(.wrong) {
+    border-color: rgba(0,212,255,0.5);
+    background: rgba(0,212,255,0.06);
+  }
+  .opt.selected:not(.correct):not(.wrong) .letter { color: var(--accent); }
+
+  .opt.correct {
+    border-color: rgba(16,185,129,0.5);
+    background: rgba(16,185,129,0.08);
+  }
+  .opt.correct .letter { color: var(--green); }
+
+  .opt.wrong {
+    border-color: rgba(239,68,68,0.4);
+    background: rgba(239,68,68,0.06);
+  }
+  .opt.wrong .letter { color: var(--red); }
+
+  .opt.reveal {
+    border-color: rgba(16,185,129,0.3);
+    background: rgba(16,185,129,0.04);
+  }
+  .opt.reveal .letter { color: var(--green); }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .feedback.correct { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
+  .feedback.wrong { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Buttons */
+  .actions { margin-top: 1.5rem; display: flex; gap: 12px; }
+
+  .btn {
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-check {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-check:hover { background: rgba(0,212,255,0.08); }
+
+  /* Score screen */
+  .score-screen {
+    text-align: center;
+    padding: 1rem 0;
+  }
+
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .score-ring svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+
+  .score-ring .track { fill: none; stroke: var(--border); stroke-width: 8; }
+  .score-ring .fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+  .score-inner {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .score-num {
+    font-family: var(--mono);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .score-total {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .score-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .score-sub { color: var(--muted); font-size: 14px; margin-bottom: 1.5rem; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 1.5rem 0;
+  }
+
+  .result-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .result-cell .val {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .result-cell .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .green-val { color: var(--green); }
+  .red-val { color: var(--red); }
+  .amber-val { color: var(--amber); }
+
+  /* Start screen */
+  .start-screen { text-align: center; padding: 1rem 0; }
+  .start-screen h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .start-screen p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 1.75rem; }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat { text-align: center; }
+  .stat .val { font-family: var(--mono); font-size: 1.75rem; font-weight: 700; color: var(--accent); }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Shuffle toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    border: none;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent2); }
+  .toggle::after {
+    content:'';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 19px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="site-header">
+    <span class="tag">// final exam prep</span>
+    <h1>Hacking Lab Quiz</h1>
+    <p>30 вопросов · Подготовка к экзамену</p>
+  </div>
+
+  <div class="card" id="card">
+    <div id="view-start"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {q:"Which statement correctly describes the relationship between threat, vulnerability, exploit, and risk?",opts:["An exploit abuses a vulnerability, while risk reflects the possible damage to the asset.","A threat uses an exploit to expose weaknesses that may increase organizational impact.","Risk appears when vulnerabilities are identified and linked to active attacker behavior.","Vulnerabilities become threats after exploitation affects the confidentiality of a system."],correct:[0],multi:false},
+  {q:"Which Linux command is primarily used to change a file's name or move it to a different directory?",opts:["cp","touch","mv","chmod"],correct:[2],multi:false},
+  {q:"During which penetration testing phase is publicly available intelligence such as DNS data, employee information, and internet-facing infrastructure primarily collected?",opts:["Exploitation","Information gathering","Threat modeling","Reporting"],correct:[1],multi:false},
+  {q:"What is the primary advantage of the locate command compared to find?",opts:["It performs privilege escalation automatically during searches","It only searches the current working directory","It searches file contents instead of filenames","It searches an indexed database, making searches faster"],correct:[3],multi:false},
+  {q:"Which Google dorking operator limits results to a specific domain?",opts:["intitle:","inurl:","filetype:","site:"],correct:[3],multi:false},
+  {q:"What is the role of the dig utility?",opts:["Managing local firewall rule configurations","Querying and analyzing DNS resolution details","Performing automated vulnerability exploitation","Enumerating active local shell sessions"],correct:[1],multi:false},
+  {q:"Which statement describes passive information gathering?",opts:["It requires direct interaction with the target infrastructure","It depends exclusively on DNS zone transfer attacks","It performs authenticated enumeration against internal services","It relies primarily on publicly accessible information sources"],correct:[3],multi:false},
+  {q:"Which activity is most likely to be noticed directly by the target organization's monitoring systems?",opts:["Scanning exposed hosts for open ports and running services","Reviewing publicly available company announcements","Reading employee profiles on professional networking websites","Searching indexed documents through public search engines"],correct:[0],multi:false},
+  {q:"During TCP connection establishment, which flag is used to synchronize sequence numbers between hosts?",opts:["ACK","PSH","URG","SYN"],correct:[3],multi:false},
+  {q:"What is the purpose of Nmap service version detection?",opts:["Detecting firewall behavior through packet analysis","Extracting credentials from exposed services","Mapping routing paths across networks","Identifying services and versions on open ports"],correct:[3],multi:false},
+  {q:"What is the purpose of session cookies?",opts:["Replacing TCP acknowledgments during communication","Encrypting traffic between clients and servers","Verifying DNS responses before hostname resolution","Maintaining user state across multiple requests"],correct:[3],multi:false},
+  {q:"Which HTTP status code MOST commonly indicates successful access to a web resource?",opts:["404","200","302","500"],correct:[1],multi:false},
+  {q:"Which reconnaissance technique directly identifies web-application titles during scanning?",opts:["HTTP probing and response analysis","Wireless monitor-mode packet capture","DNS zone-transfer exploitation","TCP sequence-number prediction"],correct:[0],multi:false},
+  {q:"Which statement describes the security risk demonstrated by Local File Inclusion (LFI)?",opts:["User-controlled input may allow unintended access to server-side files and resources","Authentication systems may incorrectly validate encrypted browser-session identifiers","Web applications automatically expose database credentials through HTTP headers","DNS infrastructure may redirect internal traffic toward unauthorized remote services"],correct:[0],multi:false},
+  {q:"What does Remote Code Execution (RCE) allow?",opts:["Running commands on a target system remotely","Encrypting VPN traffic between hosts","Validating user sessions after login","Discovering hidden web directories"],correct:[0],multi:false},
+  {q:"Which observation strongly indicates that a reverse shell connection has been established?",opts:["Fragmented traffic appears on the network","DNS lookups begin to fail unexpectedly","Authentication tokens are regenerated repeatedly","A listener receives an interactive connection from the target"],correct:[3],multi:false},
+  {q:"Which HTTP response indicates that a resource exists but access is restricted?",opts:["301","404","403","500"],correct:[2],multi:false},
+  {q:"What is the impact of successful LFI exploitation?",opts:["Unauthorized access to sensitive server files","Automatic disabling of wireless encryption","Bypass of multifactor authentication services","Unrestricted firewall traffic forwarding"],correct:[0],multi:false},
+  {q:"Which activity best represents SSRF exploitation?",opts:["Renegotiating encrypted wireless communication","Regenerating browser-session identifiers","Forcing a server to request attacker-specified resources","Distributing cached DNS records across servers"],correct:[2],multi:false},
+  {q:"What does SSRF stand for?",opts:["Server-Side Remote Function","Server-Side Request Forgery","System Security Remote Filter","Secure Socket Request Forwarding"],correct:[1],multi:false},
+  {q:"Which statement describes the purpose of Intruder in Burp Suite?",opts:["Wireless traffic may be analyzed through monitor-mode packet-capture functionality","Browser-session storage may be reconstructed from encrypted communication exchanges","Automated requests may be generated using systematically modified payload values","VPN communication tunnels may distribute encrypted traffic between enterprise gateways"],correct:[2],multi:false},
+  {q:"Which activity demonstrates internal host enumeration through SSRF?",opts:["Capturing browser-session identifiers during encrypted authentication communication workflows","Iterating internal IP ranges while analyzing application response behavior systematically","Synchronizing DNS infrastructure across geographically distributed enterprise environments","Reconstructing wireless-management traffic during enterprise roaming reassociation events"],correct:[1],multi:false},
+  {q:"A web application consists of presentation, logic, and storage tiers. Which tier is primarily responsible for storing data?",opts:["Presentation tier","Logic tier","Storage tier","Session tier"],correct:[2],multi:false},
+  {q:"A security tester modifies parameters in a URL while examining an application. Which HTTP method is most commonly associated with parameters appearing directly in the URL?",opts:["TRACE","POST","CONNECT","GET"],correct:[3],multi:false},
+  {q:"A vulnerability exists inside a public login form connected to the users table. How would this typically be classified?",opts:["Critical","High","Medium","Low"],correct:[0],multi:false},
+  {q:"Which statements about SSRF are accurate? (выбери все верные)",opts:["A vulnerable server may send requests on behalf of an attacker","Internal services may become reachable indirectly","User-supplied URLs may influence server-side requests","SSRF requires physical access to the server","SSRF affects only DNS servers"],correct:[0,1,2],multi:true},
+  {q:"Which inputs should be considered potentially untrusted? (выбери все верные)",opts:["URL parameters","POST parameters","HTTP headers","Hardcoded constants in source code","Database schema definitions"],correct:[0,1,2],multi:true},
+  {q:"Which activities are commonly associated with privilege escalation? (выбери все верные)",opts:["Searching for misconfigurations","Leveraging excessive permissions","Attempting to gain broader access","Creating DNS records","Updating website themes"],correct:[0,1,2],multi:true},
+  {q:"Which characteristics describe a reverse shell? (выбери все верные)",opts:["Connection initiated from the target system","Provides remote command execution capability","Often follows successful exploitation","Requires local keyboard access","Exists only in Windows environments"],correct:[0,1,2],multi:true},
+  {q:"Which observations may indicate successful file-upload exploitation? (выбери все верные)",opts:["Uploaded content becomes accessible","Server behavior changes after file execution","Application accepts unexpected file types","Browser bookmarks are modified","Monitor resolution changes"],correct:[0,1,2],multi:true},
+];
+
+let questions = [];
+let idx = 0, score = 0, selected = [], answered = false, shuffle = true;
+let wrongCount = 0, correctCount = 0;
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  questions = shuffle ? shuffleArr(ALL_QUESTIONS) : [...ALL_QUESTIONS];
+  idx = 0; score = 0; selected = []; answered = false; wrongCount = 0; correctCount = 0;
+  renderQuestion();
+}
+
+function renderStart() {
+  document.getElementById('card').innerHTML = `
+    <div class="start-screen">
+      <h2>Готов к экзамену?</h2>
+      <p>Пройди все 30 вопросов из твоего финального экзамена по Hacking Lab.<br>Для вопросов с несколькими ответами выбери все правильные варианты.</p>
+      <div class="stats-row">
+        <div class="stat"><div class="val">30</div><div class="lbl">вопросов</div></div>
+        <div class="stat"><div class="val">~15</div><div class="lbl">минут</div></div>
+        <div class="stat"><div class="val">∞</div><div class="lbl">попыток</div></div>
+      </div>
+      <div class="toggle-row">
+        <button class="toggle ${shuffle ? 'on' : ''}" id="shuffle-toggle" onclick="toggleShuffle()"></button>
+        <span>Перемешать вопросы</span>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">Начать квиз →</button>
+    </div>
+  `;
+}
+
+function toggleShuffle() {
+  shuffle = !shuffle;
+  const t = document.getElementById('shuffle-toggle');
+  t.className = 'toggle' + (shuffle ? ' on' : '');
+}
+
+function renderQuestion() {
+  const q = questions[idx];
+  const pct = Math.round(idx / questions.length * 100);
+  const LETTERS = ['A','B','C','D','E'];
+
+  document.getElementById('card').innerHTML = `
+    <div class="meta-row">
+      <span class="q-num">Q${String(idx+1).padStart(2,'0')} / ${questions.length}</span>
+      <span class="score-badge">score: ${score}</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-text">${q.q}</div>
+    ${q.multi ? '<div class="multi-hint">Выбери все правильные варианты</div>' : ''}
+    <div class="options" id="opts">
+      ${q.opts.map((o,i) => `
+        <button class="opt" id="opt${i}" onclick="pick(${i})">
+          <span class="letter">${LETTERS[i]}</span>
+          <span>${o}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="feedback"></div>
+    <div id="actions"></div>
+  `;
+}
+
+function pick(i) {
+  const q = questions[idx];
+  if (!q.multi) {
+    if (answered) return;
+    answered = true;
+    selected = [i];
+    check();
+  } else {
+    if (answered) return;
+    const btn = document.getElementById('opt' + i);
+    if (selected.includes(i)) {
+      selected = selected.filter(x => x !== i);
+      btn.classList.remove('selected');
+    } else {
+      selected.push(i);
+      btn.classList.add('selected');
+    }
+    const actions = document.getElementById('actions');
+    actions.innerHTML = selected.length > 0
+      ? `<div class="actions"><button class="btn btn-check" onclick="check()">Проверить ответ</button></div>`
+      : '';
+  }
+}
+
+function check() {
+  const q = questions[idx];
+  const correct = q.correct;
+  const isCorrect = selected.length === correct.length && correct.every(c => selected.includes(c));
+  if (isCorrect) { score++; correctCount++; } else { wrongCount++; }
+  answered = true;
+
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById('opt' + i);
+    btn.disabled = true;
+    btn.classList.remove('selected');
+    if (correct.includes(i) && selected.includes(i)) btn.className = 'opt correct';
+    else if (!correct.includes(i) && selected.includes(i)) btn.className = 'opt wrong';
+    else if (correct.includes(i) && !selected.includes(i)) btn.className = 'opt reveal';
+  });
+
+  document.getElementById('feedback').innerHTML = `
+    <div class="feedback ${isCorrect ? 'correct' : 'wrong'}">
+      ${isCorrect ? '✓ Правильно!' : '✗ Неправильно — правильный ответ выделен зелёным'}
+    </div>
+  `;
+
+  const isLast = idx + 1 >= questions.length;
+  document.getElementById('actions').innerHTML = `
+    <div class="actions">
+      <button class="btn btn-primary" onclick="${isLast ? 'showScore()' : 'next()'}">
+        ${isLast ? 'Посмотреть результат →' : 'Следующий →'}
+      </button>
+    </div>
+  `;
+}
+
+function next() {
+  idx++;
+  selected = [];
+  answered = false;
+  renderQuestion();
+}
+
+function showScore() {
+  const pct = Math.round(score / questions.length * 100);
+  const r = 54;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  const color = pct >= 80 ? '#10b981' : pct >= 60 ? '#f59e0b' : '#ef4444';
+  const label = pct >= 80 ? '🎯 Отлично! Ты готов!' : pct >= 60 ? '📚 Неплохо, но повтори' : '⚠️ Нужно ещё учить';
+
+  document.getElementById('card').innerHTML = `
+    <div class="score-screen">
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="${r}"/>
+          <circle class="fill" cx="60" cy="60" r="${r}"
+            stroke="${color}"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${offset}"
+          />
+        </svg>
+        <div class="score-inner">
+          <div class="score-num" style="color:${color}">${pct}%</div>
+          <div class="score-total">${score}/${questions.length}</div>
+        </div>
+      </div>
+      <div class="score-title">${label}</div>
+      <div class="score-sub">Ты ответил правильно на ${score} из ${questions.length} вопросов</div>
+      <div class="result-grid">
+        <div class="result-cell">
+          <div class="val green-val">${correctCount}</div>
+          <div class="lbl">Правильно</div>
+        </div>
+        <div class="result-cell">
+          <div class="val red-val">${wrongCount}</div>
+          <div class="lbl">Неправильно</div>
+        </div>
+        <div class="result-cell">
+          <div class="val amber-val">${pct}%</div>
+          <div class="lbl">Результат</div>
+        </div>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn btn-primary" onclick="startQuiz()">Пройти снова →</button>
+        <button class="btn btn-check" onclick="renderStart()">На главную</button>
+      </div>
+    </div>
+  `;
+}
+
+renderStart();
+</script>
+</body>
+</html>
